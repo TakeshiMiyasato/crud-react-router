@@ -1,7 +1,18 @@
-
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import {
+    Container,
+    Paper,
+    Box,
+    Typography,
+    TextField,
+    InputAdornment,
+    IconButton,
+    Alert,
+} from "@mui/material";
+import { LoadingButton } from "@mui/lab";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 
 export default function LoginForm() {
     const navigate = useNavigate();
@@ -14,7 +25,6 @@ export default function LoginForm() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError(null);
-
         if (!email || !password) {
             setError("Ingresa tu email y contraseña.");
             return;
@@ -22,7 +32,6 @@ export default function LoginForm() {
 
         try {
             setLoading(true);
-
             const { data } = await axios.post(
                 "https://api.escuelajs.co/api/v1/auth/login",
                 { email, password }
@@ -36,8 +45,7 @@ export default function LoginForm() {
                     { headers: { Authorization: `Bearer ${data.access_token}` } }
                 );
                 localStorage.setItem("me", JSON.stringify(profile.data));
-            } catch {
-            }
+            } catch { }
 
             navigate("/");
         } catch (err) {
@@ -49,106 +57,73 @@ export default function LoginForm() {
     };
 
     return (
-        <div style={container}>
-            <form onSubmit={handleSubmit} style={card}>
-                <h2 style={{ margin: 0, marginBottom: 12, textAlign: "center" }}>
+        <Container maxWidth="sm" sx={{ py: 6 }}>
+            <Paper
+                variant="outlined"
+                sx={{
+                    p: 4,
+                    borderRadius: 3,
+                    bgcolor: "background.paper",
+                    boxShadow: 6,
+                }}
+                component="form"
+                onSubmit={handleSubmit}
+            >
+                <Typography variant="h5" align="center" fontWeight={700} gutterBottom>
                     Iniciar sesión
-                </h2>
+                </Typography>
 
                 {error && (
-                    <div style={errorBox}>
+                    <Alert severity="error" sx={{ mb: 2 }}>
                         {error}
-                    </div>
+                    </Alert>
                 )}
 
-                <label style={label}>
-                    <span style={labelText}>Email</span>
-                    <input
+                <Box sx={{ display: "grid", gap: 2 }}>
+                    <TextField
+                        label="Email"
                         type="email"
+                        placeholder="john@mail.com"
+                        fullWidth
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="john@mail.com"
                         autoComplete="username"
-                        style={input}
                     />
-                </label>
 
-                <label style={label}>
-                    <span style={labelText}>Contraseña</span>
-                    <div style={{ position: "relative" }}>
-                        <input
-                            type={showPwd ? "text" : "password"}
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="••••••••"
-                            autoComplete="current-password"
-                            style={ input }
-                        />
-                    </div>
-                </label>
+                    <TextField
+                        label="Contraseña"
+                        type={showPwd ? "text" : "password"}
+                        placeholder="••••••••"
+                        fullWidth
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        autoComplete="current-password"
+                        InputProps={{
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    <IconButton
+                                        edge="end"
+                                        onClick={() => setShowPwd((s) => !s)}
+                                        aria-label={showPwd ? "Ocultar contraseña" : "Mostrar contraseña"}
+                                    >
+                                        {showPwd ? <VisibilityOff /> : <Visibility />}
+                                    </IconButton>
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
 
-                <button type="submit" disabled={loading} style={submitBtn}>
-                    {loading ? "Ingresando..." : "Ingresar"}
-                </button>
-            </form>
-        </div>
+                    <LoadingButton
+                        type="submit"
+                        loading={loading}
+                        variant="contained"
+                        size="large"
+                        sx={{ mt: 1 }}
+                    >
+                        Ingresar
+                    </LoadingButton>
+                </Box>
+            </Paper>
+        </Container>
     );
 }
-
-const container = {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 20,
-};
-const card = {
-    width: "100%",
-    maxWidth: 420,
-    background: "#1f2937",
-    color: "white",
-    padding: 24,
-    borderRadius: 12,
-    border: "1px solid #374151",
-    display: "grid",
-    gap: 12,
-};
-const label = { display: "grid", gap: 6 };
-const labelText = { fontSize: 12, color: "#cbd5e1" };
-const input = {
-    padding: "10px 12px",
-    borderRadius: 8,
-    border: "1px solid #4b5563",
-    outline: "none",
-    background: "#111827",
-    color: "white",
-};
-const eyeBtn = {
-    position: "absolute",
-    right: 8,
-    top: 6,
-    height: 32,
-    width: 32,
-    borderRadius: 8,
-    border: "1px solid #4b5563",
-    background: "#0b1220",
-    color: "white",
-    cursor: "pointer",
-};
-const submitBtn = {
-    marginTop: 6,
-    padding: "10px 12px",
-    borderRadius: 8,
-    border: 0,
-    background: "#16a34a",
-    color: "white",
-    fontWeight: 600,
-    cursor: "pointer",
-};
-const errorBox = {
-    background: "#fecaca",
-    color: "#7f1d1d",
-    border: "1px solid #fca5a5",
-    padding: "8px 10px",
-    borderRadius: 8,
-};
-
